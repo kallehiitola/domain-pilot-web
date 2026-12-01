@@ -1,0 +1,26 @@
+# How many curtain panels do I need?
+
+> Convert curtain pole or track width, heading fullness ratio, and single-panel flat width into a whole-panel order count—and inspect the actual fullness after rounding.
+
+## Calculator
+- [Open the calculator](https://calculationgrove.com/): US window: a 72 in rod at 2× fullness needs 144 in flat width; with 50 in panels in even pairs, order 4 panels (200 in flat width, 2.78× fullness). Metric: a 180 cm track at 2× fullness needs 360 cm flat width; buying even pairs of 140 cm panels requires 4 panels (3.11× actual fullness).
+
+## Guide
+- [How to work out how many curtain panels you need](https://calculationgrove.com/guide/): step-by-step measuring, common mistakes, and ordering checklist.
+
+## Formula and method
+Target flat width = track width × desired fullness; Panels = ceiling(target flat width / panel width) (rounded up to next even number for center-opening pairs); Actual fullness = (panels × panel width) / track width.
+
+Multiply the full curtain rod or track width by your desired fullness multiplier to get the target combined flat width. Divide by the flat finished width of one panel and round up. When buying symmetrical pairs, increment any odd result by one panel, then recompute actual fullness.
+
+## Limits
+Measure the full rod between finials or full track length, not just window glass. Blackout wraparound returns, center overlap, extra-thick thermal linings, and finished drop length are separate measurements.
+
+## Supporting pages
+- [Method and assumptions](https://calculationgrove.com/method/)
+- [About, editorial responsibility and privacy](https://calculationgrove.com/about/)
+
+## Sources
+- [Wikipedia: Window treatment styles and drapery](https://en.wikipedia.org/wiki/Window_treatment)
+- [Wikipedia: Curtain headings and fullness](https://en.wikipedia.org/wiki/Curtain)
+- [NIST: SI units and measurement](https://www.nist.gov/pml/owm/metric-si/si-units)

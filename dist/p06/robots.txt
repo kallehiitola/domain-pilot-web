@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://calculationgrove.com/sitemap.xml

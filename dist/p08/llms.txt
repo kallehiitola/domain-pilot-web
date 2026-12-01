@@ -1,0 +1,26 @@
+# How many lumens do I need?
+
+> Estimate your total room light-output budget in lumens from floor area, target illuminance (foot-candles or lux), and realistic utilization and maintenance losses.
+
+## Calculator
+- [Open the calculator](https://measurewren.com/): US living room: a 16 × 12 ft (192 sq ft) room at 15 fc needs 2,880 delivered lm, or about 4,571 installed lm (roughly six 800-lm bulbs). Metric: a 20 m² room at 150 lux requires 3,000 lm on the target plane; at 0.70 utilization and 0.90 maintenance, install about 4,762 lm.
+
+## Guide
+- [How to work out how many lumens a room needs](https://measurewren.com/guide/): step-by-step measuring, common mistakes, and ordering checklist.
+
+## Formula and method
+Delivered lumens = room area × target illuminance; Installed lumen budget = delivered lumens / (utilization × maintenance).
+
+Multiply room area by your target illuminance (1 foot-candle = 1 lumen/ft²; 1 lux = 1 lumen/m²) to get the light needed at the working plane. Divide by utilization times maintenance fraction so the installed bulbs compensate for light absorbed by surfaces and gradual LED lumen depreciation.
+
+## Limits
+Room illuminance depends on wall reflectance, ceiling height, fixture beam spread, daylight, and glare control. Split the installed lumen budget across ambient ceiling fixtures and local task lighting rather than one harsh source. This is a planning estimate, not a code-certified lighting design.
+
+## Supporting pages
+- [Method and assumptions](https://measurewren.com/method/)
+- [About, editorial responsibility and privacy](https://measurewren.com/about/)
+
+## Sources
+- [Engineering ToolBox: Recommended light levels by room](https://www.engineeringtoolbox.com/light-level-rooms-d_708.html)
+- [Wikipedia: Illuminance and lux definitions](https://en.wikipedia.org/wiki/Illuminance)
+- [Wikipedia: Lumen (SI unit of luminous flux)](https://en.wikipedia.org/wiki/Lumen_(unit))

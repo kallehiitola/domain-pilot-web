@@ -1,0 +1,26 @@
+# How much fabric do I need?
+
+> Plan fabric yardage or meterage for equal rectangular pieces such as cushion covers, napkins, panels, or craft blocks—accounting for seams, usable bolt width, shrinkage, and store cut increments.
+
+## Calculator
+- [Open the calculator](https://howmuchfabricdoineed.com/): US quilting bolt: four 16 × 16 in pillow panels with 0.5 in seams, 5% shrinkage, and 42 in usable width need 0.99 yd, rounded to 1.00 yd. Metric: four 40 × 50 cm pieces, 1 cm seams, and 140 cm usable width need 1.04 m cut length, rounded to 1.10 m in 0.10 m steps.
+
+## Guide
+- [How to work out how much fabric you need](https://howmuchfabricdoineed.com/guide/): step-by-step measuring, common mistakes, and ordering checklist.
+
+## Formula and method
+Cut piece = (finished size + 2 × seam) / (1 − shrinkage); Pieces across = floor(usable bolt width / cut width); Rows = ceiling(pieces / pieces across); Buy length = ceiling(rows × cut length / increment) × increment.
+
+Expand each finished piece dimension by two seam allowances and divide by one minus the shrinkage fraction. Pack whole cut pieces across the usable bolt width (rounding down), calculate required rows (rounding up), multiply by cut-piece length, and round up to your fabric store purchase increment. Optional 90-degree rotation compares both orientations and picks the shorter cut.
+
+## Limits
+Designed for equal rectangular cuts, not curved garment patterns. Keep 90-degree rotation unchecked for napped fabrics (velvet, corduroy), one-way prints, or strict grainline projects. Pattern centering, plaid matching, and bias binding require extra yardage.
+
+## Supporting pages
+- [Method and assumptions](https://howmuchfabricdoineed.com/method/)
+- [About, editorial responsibility and privacy](https://howmuchfabricdoineed.com/about/)
+
+## Sources
+- [Wikipedia: Cloth bolt standard widths](https://en.wikipedia.org/wiki/Bolt_(cloth))
+- [Wikipedia: Seam allowance conventions](https://en.wikipedia.org/wiki/Seam_allowance)
+- [NIST: US customary to metric unit conversions](https://www.nist.gov/pml/owm/metric-si/unit-conversion/approximate-conversions-us-customary-measures-metric)

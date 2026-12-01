@@ -1,0 +1,26 @@
+# Carpet roll calculator
+
+> Estimate full-width broadloom carpet strips and total linear roll length for a rectangular room—showing the exact difference between floor area and purchased roll area.
+
+## Calculator
+- [Open the calculator](https://measurepuff.com/): US bedroom: a 15 × 12 ft room (180 sq ft) on a 12 ft roll with 3 in end trim needs 15.50 linear ft (186 sq ft / 20.7 sq yd). Metric: a 5 × 4 m room on a 4 m roll with 0.10 m end trim needs 1 strip: 5.20 linear meters (20.80 m² purchased).
+
+## Guide
+- [How to work out how much carpet you need](https://measurepuff.com/guide/): step-by-step measuring, common mistakes, and ordering checklist.
+
+## Formula and method
+Strips = ceiling(room width / roll width); Cut length per strip = room length + 2 × end trim; Linear roll length = strips × cut length; Purchased area = linear length × roll width.
+
+Divide room width by the fixed carpet roll width and round up to whole strips. Add trimming allowance at both ends of each strip, then multiply by strip count for total linear length. When changing the common lay direction is allowed, both room orientations are compared and the shorter linear roll length is selected.
+
+## Limits
+All strips share one pile direction—never rotate an off-cut 90 degrees to patch a side strip. Stairs, L-shaped rooms, bay windows, patterned repeats, doorway seams, and supplier cut increments require an installer cutting plan.
+
+## Supporting pages
+- [Method and assumptions](https://measurepuff.com/method/)
+- [About, editorial responsibility and privacy](https://measurepuff.com/about/)
+
+## Sources
+- [The Carpet and Rug Institute: installation standards](https://carpet-rug.org/)
+- [Wikipedia: Fitted broadloom carpet sizing](https://en.wikipedia.org/wiki/Fitted_carpet)
+- [NIST: US customary to metric unit conversions](https://www.nist.gov/pml/owm/metric-si/unit-conversion/approximate-conversions-us-customary-measures-metric)
