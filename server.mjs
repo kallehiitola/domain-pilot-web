@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -100,6 +101,56 @@ export function aiReferral(referer, urlObj) {
   return AI_SOURCES[utm] || null;
 }
 
+export function cleanToken(raw, fallback = '-', maxLen = 64) {
+  const s = String(raw || '').toLowerCase().trim().replace(/[^a-z0-9._:/-]/g, '');
+  return s ? s.slice(0, maxLen) : fallback;
+}
+
+export function refererHost(referer, currentHost) {
+  if (!referer) return 'direct';
+  try {
+    const h = new URL(referer).hostname.toLowerCase().replace(/^www\./, '');
+    if (!h) return 'direct';
+    const cur = String(currentHost || '').toLowerCase().replace(/^www\./, '');
+    return h === cur ? 'internal' : cleanToken(h, 'direct', 64);
+  } catch {
+    return 'direct';
+  }
+}
+
+export function uaFamily(userAgent) {
+  const u = String(userAgent || '');
+  if (!u || /curl|wget|python|httpx|axios|go-http|node-fetch|libwww|scrapy|zgrab|censys|nuclei|masscan|ahrefs|semrush|mj12bot|dotbot|bytespider|petalbot|barkrowler|dataforseo|headlesschrome|phantomjs/i.test(u)) {
+    return 'script';
+  }
+  if (/Edg\//i.test(u)) return 'edge';
+  if (/Firefox\//i.test(u)) return 'firefox';
+  if (/Chrome\//i.test(u) || /CriOS\//i.test(u)) return 'chrome';
+  if (/Safari\//i.test(u)) return 'safari';
+  if (/Mozilla\/5\.0/i.test(u)) return 'other_browser';
+  return 'script';
+}
+
+export function visitorHash(ip, userAgent) {
+  const day = new Date().toISOString().slice(0, 10);
+  return crypto.createHash('sha256').update(`${day}|${ip || '-'}|${userAgent || ''}`).digest('hex').slice(0, 12);
+}
+
+const VALID_EVENTS = new Set(['view', 'calc', 'engage']);
+
+function readBodyLimited(req, limit = 512) {
+  return new Promise((resolve) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size <= limit) chunks.push(c);
+    });
+    req.on('end', () => resolve(size <= limit ? Buffer.concat(chunks).toString('utf8') : ''));
+    req.on('error', () => resolve(''));
+  });
+}
+
 // Preload all 12 static sites into memory for instant responses & zero disk I/O
 function loadSiteFiles(distRoot) {
   const cache = new Map();
@@ -133,7 +184,7 @@ function loadSiteFiles(distRoot) {
 export function createApp(distRoot = DIST_ROOT, logger = (line) => console.log(line)) {
   const siteFiles = loadSiteFiles(distRoot);
 
-  function logVisit(req, status, host, pathname, urlObj) {
+  function logVisit(req, status, host, pathname, urlObj, contentType = '') {
     if (req.method !== 'GET' || pathname === '/healthz') return;
     const agent = String(req.headers['user-agent'] || '');
     const mark = agent.includes('dp-selftest') ? 'TEST ' : '';
@@ -147,6 +198,32 @@ export function createApp(distRoot = DIST_ROOT, logger = (line) => console.log(l
     if (ref) {
       logger(`${mark}REF ${ref} ${status} ${host}${pathname}`);
     }
+    if (status === 200 && contentType.startsWith('text/html')) {
+      const ip = clientIp(req.headers['x-forwarded-for'], req.socket?.remoteAddress);
+      const rHost = refererHost(req.headers['referer'], host);
+      const utm = cleanToken(urlObj?.searchParams?.get('utm_source'), '-', 40);
+      const uaf = uaFamily(agent);
+      const vh = visitorHash(ip, agent);
+      logger(`${mark}PAGE ${host}${pathname} ref=${rHost} utm=${utm} ua=${uaf} vh=${vh}`);
+    }
+  }
+
+  function logEvent(req, host, payload) {
+    const agent = String(req.headers['user-agent'] || '');
+    if (botName(agent)) return;
+    const mark = agent.includes('dp-selftest') ? 'TEST ' : '';
+    const ev = VALID_EVENTS.has(payload?.e) ? payload.e : null;
+    if (!ev) return;
+    const rawPath = typeof payload.p === 'string' && payload.p.startsWith('/') ? payload.p : '/';
+    const safePath = rawPath.replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 80) || '/';
+    const ref = cleanToken(payload.r, 'direct', 64);
+    const utm = cleanToken(payload.u, '-', 40);
+    const dev = payload.d === 'mobile' ? 'mobile' : 'desktop';
+    const wd = Number(payload.w) === 1 ? '1' : '0';
+    const sid = /^[0-9a-f]{8}$/.test(String(payload.s || '')) ? payload.s : '-';
+    const ip = clientIp(req.headers['x-forwarded-for'], req.socket?.remoteAddress);
+    const vh = visitorHash(ip, agent);
+    logger(`${mark}EVENT ${ev} ${host}${safePath} ref=${ref} utm=${utm} dev=${dev} wd=${wd} sid=${sid} vh=${vh}`);
   }
 
   return http.createServer((req, res) => {
@@ -167,6 +244,34 @@ export function createApp(distRoot = DIST_ROOT, logger = (line) => console.log(l
       const body = JSON.stringify({ ok: true, sites: siteFiles.size });
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
+
+    // First-party cookie-free human analytics beacon endpoint (POST or GET /_e)
+    if (pathname === '/_e' && (req.method === 'POST' || req.method === 'GET')) {
+      const bareHost = rawHost.startsWith('www.') ? rawHost.slice(4) : rawHost;
+      if (!siteFiles.has(bareHost)) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Unknown host');
+        return;
+      }
+      if (req.method === 'GET') {
+        const sp = urlObj.searchParams;
+        logEvent(req, bareHost, {
+          e: sp.get('e'), p: sp.get('p'), r: sp.get('r'), u: sp.get('u'),
+          d: sp.get('d'), w: sp.get('w'), s: sp.get('s'),
+        });
+        res.writeHead(204, { 'Cache-Control': 'no-store' });
+        res.end();
+        return;
+      }
+      readBodyLimited(req, 512).then((raw) => {
+        try {
+          if (raw) logEvent(req, bareHost, JSON.parse(raw));
+        } catch {}
+        res.writeHead(204, { 'Cache-Control': 'no-store' });
+        res.end();
+      });
       return;
     }
 
@@ -219,7 +324,7 @@ export function createApp(distRoot = DIST_ROOT, logger = (line) => console.log(l
     headers['Cache-Control'] = hit.ct.startsWith('text/html') ? 'public, max-age=300' : 'public, max-age=3600';
     res.writeHead(200, headers);
     res.end(req.method === 'HEAD' ? undefined : hit.buf);
-    logVisit(req, 200, rawHost, pathname, urlObj);
+    logVisit(req, 200, rawHost, pathname, urlObj, hit.ct);
   });
 }
 

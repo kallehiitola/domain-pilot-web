@@ -113,10 +113,12 @@ function run(focus=false){
   if(focus)document.querySelector('#result-heading').focus();
  }catch(e){error.textContent=e.message;result.replaceChildren();if(focus)error.focus();}
 }
-form.addEventListener('submit',e=>{e.preventDefault();run(true);});
-form.addEventListener('input',()=>{userEdited=true;clearPresetState();});
-form.addEventListener('change',()=>{userEdited=true;clearPresetState();syncConditionalFields();run();});
+const pingCalc=()=>window.dispatchEvent(new CustomEvent('dp:calc'));
+form.addEventListener('submit',e=>{e.preventDefault();pingCalc();run(true);});
+form.addEventListener('input',()=>{userEdited=true;clearPresetState();pingCalc();});
+form.addEventListener('change',()=>{userEdited=true;clearPresetState();syncConditionalFields();pingCalc();run();});
 system.addEventListener('change',()=>{
+ pingCalc();
  if(!userEdited){
   loadDefaults(system.value);
   run();
@@ -130,7 +132,7 @@ system.addEventListener('change',()=>{
  applyUnitLabels(system.value);
  currentSystem=system.value;run();
 });
-currency.addEventListener('change',()=>{applyUnitLabels(system.value);run();});
+currency.addEventListener('change',()=>{pingCalc();applyUnitLabels(system.value);run();});
 document.querySelector('#reset').addEventListener('click',()=>{userEdited=false;clearPresetState();loadDefaults(system.value);run();});
 for(const btn of document.querySelectorAll('.preset-btn')){
  btn.addEventListener('click',()=>{
@@ -141,6 +143,7 @@ for(const btn of document.querySelectorAll('.preset-btn')){
   clearPresetState();
   btn.setAttribute('aria-pressed','true');
   loadValues(system.value==='imperial'?preset.imperial:preset.metric,system.value);
+  pingCalc();
   run();
  });
 }
